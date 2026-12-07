@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Recent predictions</h2>
+  {% if not db_ok %}
+    <p class="note">MySQL is not connected. Set up the database and the .env file (see README).</p>
+  {% elif not rows %}
+    <p>No predictions saved yet.</p>
+  {% else %}
+  <div class="scroll">
+  <table>
+    <tr><th>Time</th><th>N</th><th>P</th><th>K</th><th>Temp</th><th>Humidity</th><th>pH</th><th>Rainfall</th><th>Crop</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.created_at }}</td><td>{{ r.nitrogen }}</td><td>{{ r.phosphorus }}</td><td>{{ r.potassium }}</td>
+      <td>{{ r.temperature }}</td><td>{{ r.humidity }}</td><td>{{ r.ph }}</td><td>{{ r.rainfall }}</td>
+      <td><strong>{{ r.recommended_crop|capitalize }}</strong></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

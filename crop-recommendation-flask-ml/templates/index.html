@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Enter soil and weather details</h2>
+  {% if errors %}
+  <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="post" class="grid">
+    {% for name, _col, label, lo, hi in fields %}
+    <label>{{ label }}
+      <input type="number" step="any" name="{{ name }}" min="{{ lo }}" max="{{ hi }}"
+             value="{{ form.get(name, '') }}" required>
+    </label>
+    {% endfor %}
+    <button type="submit">Recommend crop</button>
+  </form>
+</section>
+
+{% if result %}
+<section class="card result">
+  <h2>Recommended crop: <span>{{ result|capitalize }}</span></h2>
+  <p>Top predictions by model confidence:</p>
+  <ul>{% for crop, pct in top3 %}<li>{{ crop|capitalize }}: {{ pct }}%</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if metrics %}
+<section class="card">
+  <h2>Model comparison (held-out test set)</h2>
+  <table>
+    <tr><th>Model</th><th>Accuracy</th></tr>
+    {% for name, acc in metrics.accuracies.items() %}
+    <tr {% if name == metrics.best_model %}class="best"{% endif %}>
+      <td>{{ name }}{% if name == metrics.best_model %} (used){% endif %}</td>
+      <td>{{ '%.2f'|format(acc * 100) }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}
